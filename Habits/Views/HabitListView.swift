@@ -55,11 +55,13 @@ struct HabitListView: View {
                     }
                 }
 
-                // Habits without a group aren't a group: no title, no group-level tracking.
-                if !ungroupedHabits.isEmpty {
+                // Habits without a group aren't a group: each gets its own card (no title,
+                // no group-level tracking), separated by a slight gap.
+                ForEach(ungroupedHabits) { habit in
                     Section {
-                        habitRows(ungroupedHabits)
+                        habitRows([habit])
                     }
+                    .listSectionSpacing(.compact)
                 }
 
                 if habits.isEmpty && groups.isEmpty {

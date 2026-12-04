@@ -15,8 +15,9 @@ Groups replace the old Good / Bad sections. Each group is a section, in creation
 order. Good and bad habits sit together in a group and are told apart by their
 row tint.
 
-**Habits without a group are not a group.** They're listed last, in a section
-with no title and no group-level tracking — just their own rows.
+**Habits without a group are not a group.** They're listed last, each in its own
+card (a separate untitled section with compact spacing) so they don't read as a
+group, and with no group-level tracking.
 
 Section header:
 
