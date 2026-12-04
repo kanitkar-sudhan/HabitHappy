@@ -19,13 +19,23 @@ row tint.
 card (a separate untitled section with 6pt spacing) so they don't read as a
 group, and with no group-level tracking.
 
-Section header:
+Each group is one card: the **title and bar are the card's first row**, followed
+by the group's habits, so the group reads as a single unit (an earlier version
+used a section header, which looked detached from the habits).
 
 ```
-Health                                   ⋯
-████████████│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-Break −40%                    Build +72%
+╭──────────────────────────────────────╮
+│ Health                            ⋯  │
+│ ████████████│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓      │
+│ Break −40%                Build +72% │
+├──────────────────────────────────────┤
+│ Drink water          ( − )  6  ( + ) │
+│ Smoking              ( − )  2  ( + ) │
+╰──────────────────────────────────────╯
 ```
+
+Spacing: 36pt after each group card, so groups stand apart from each other and
+from the ungrouped habits; 6pt between ungrouped habit cards.
 
 - **⋯ menu**: Add Habit (pre-selects this group), Rename,
   Delete Group.
@@ -103,12 +113,29 @@ migrates automatically: every existing habit starts out with no group.
 - `Habits/Views/HabitListView.swift` — group sections, headers, group create/rename/delete
 - `Habits/Views/HabitEditorView.swift` — Group picker, pre-selected group
 - `Habits/Views/LabelStyleSettingsView.swift` — wording now refers to labels, not sections
-- `Habits/HabitsApp.swift` — `HabitGroup` added to the model container
+- `Habits/HabitsApp.swift` — `HabitGroup` added to the model container; demo container in DEBUG
+- `Habits/Models/DemoData.swift` (new, DEBUG only) — `-demoData` sample store
 - `Habits.xcodeproj` — regenerated with `xcodegen`
+
+## Demo data (debug builds)
+
+Launching a Debug build with the `-demoData` argument uses an in-memory store
+seeded with two groups (Health, Learning), ungrouped habits and check-ins, and
+skips the notification permission prompt. The real store is never touched. Used
+to screenshot the list from the command line:
+
+```sh
+xcrun simctl launch <device> com.sudhan.habits -demoData
+```
+
+In Xcode: Product → Scheme → Edit Scheme → Run → Arguments → add `-demoData`.
+Code: `Habits/Models/DemoData.swift` (compiled only in DEBUG).
 
 ## Outcome
 
-Builds clean for the iOS Simulator. The bar was rendered off-device for four
-cases (both kinds, good only, over budget, empty period) and looks as designed.
-The list, menus and editor flows are compile- and review-verified only; the
-simulator can't be driven from this environment.
+Builds clean for the iOS Simulator. The list layout (group cards with the
+title and bar inside, ungrouped cards, spacing) was checked with a demo-data
+screenshot on the iPhone 17 Pro simulator. The bar was also rendered off-device
+for the over-budget and empty-period cases. Menus, group create/rename/delete
+and the editor's Group picker are compile- and review-verified only; the
+simulator can't be tapped from this environment.

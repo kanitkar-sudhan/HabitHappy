@@ -42,7 +42,9 @@ struct HabitListView: View {
             List {
                 ForEach(groups) { group in
                     let members = habits(in: group)
+                    // The title and bar are the card's first row, so the group reads as one unit.
                     Section {
+                        groupHeader(group, members: members)
                         if members.isEmpty {
                             Button("Add a habit to this group") {
                                 newHabitRequest = NewHabitRequest(group: group)
@@ -50,9 +52,8 @@ struct HabitListView: View {
                             .foregroundStyle(.secondary)
                         }
                         habitRows(members)
-                    } header: {
-                        groupHeader(group, members: members)
                     }
+                    .listSectionSpacing(36)
                 }
 
                 // Habits without a group aren't a group: each gets its own card (no title,
@@ -221,8 +222,7 @@ struct HabitListView: View {
                 GroupProgressBar(score: GroupScore(habits: members), labelStyle: labelStyle)
             }
         }
-        .textCase(nil)
-        .padding(.bottom, 4)
+        .padding(.vertical, 4)
     }
 
     private func checkIn(_ habit: Habit, amount: Int? = nil) {
