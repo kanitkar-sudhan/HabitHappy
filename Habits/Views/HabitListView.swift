@@ -61,7 +61,7 @@ struct HabitListView: View {
                     Section {
                         habitRows([habit])
                     }
-                    .listSectionSpacing(.compact)
+                    .listSectionSpacing(6)
                 }
 
                 if habits.isEmpty && groups.isEmpty {
