@@ -10,6 +10,6 @@ struct HabitsApp: App {
                     HabitNotificationScheduler.requestAuthorizationIfNeeded()
                 }
         }
-        .modelContainer(for: [Habit.self, HabitCheckIn.self])
+        .modelContainer(for: [Habit.self, HabitCheckIn.self, HabitGroup.self])
     }
 }

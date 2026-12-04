@@ -1,67 +1,73 @@
 import SwiftUI
 import SwiftData
 
+/// Request to open the editor for a new habit, optionally pre-placed in a group.
+private struct NewHabitRequest: Identifiable {
+    let id = UUID()
+    let group: HabitGroup?
+}
+
+/// Request to name a group: `group == nil` creates one, otherwise renames it.
+private struct GroupNameRequest: Identifiable {
+    let id = UUID()
+    let group: HabitGroup?
+}
+
 struct HabitListView: View {
     @Query(sort: \Habit.createdAt) private var habits: [Habit]
+    @Query(sort: \HabitGroup.createdAt) private var groups: [HabitGroup]
     @Environment(\.modelContext) private var modelContext
     @AppStorage(HabitLabelStyle.storageKey) private var labelStyleRaw = HabitLabelStyle.buildBreak.rawValue
 
-    @State private var isPresentingAddHabit = false
+    @State private var newHabitRequest: NewHabitRequest?
     @State private var isPresentingLabelSettings = false
     @State private var editingHabit: Habit?
     @State private var feedback: FeedbackToast?
     @State private var habitPendingDeletion: Habit?
     @State private var customAmountHabit: Habit?
     @State private var customAmountText = ""
+    @State private var groupNameRequest: GroupNameRequest?
+    @State private var groupNameText = ""
+    @State private var groupPendingDeletion: HabitGroup?
 
     private var labelStyle: HabitLabelStyle { HabitLabelStyle(rawValue: labelStyleRaw) ?? .buildBreak }
-    private var goodHabits: [Habit] { habits.filter { $0.kind == .good } }
-    private var badHabits: [Habit] { habits.filter { $0.kind == .bad } }
+    private var standaloneHabits: [Habit] { habits.filter { $0.group == nil } }
+
+    private func habits(in group: HabitGroup) -> [Habit] {
+        habits.filter { $0.group?.id == group.id }
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                if !goodHabits.isEmpty {
-                    Section(labelStyle.sectionTitle(for: .good)) {
-                        ForEach(goodHabits) { habit in
-                            HabitRow(
-                                habit: habit,
-                                onCheckIn: { checkIn(habit) },
-                                onCustomAmount: {
-                                    customAmountText = ""
-                                    customAmountHabit = habit
-                                },
-                                onUndo: { undoCheckIn(habit) },
-                                onEdit: { editingHabit = habit }
-                            )
+                ForEach(groups) { group in
+                    let members = habits(in: group)
+                    Section {
+                        if members.isEmpty {
+                            Button("Add a habit to this group") {
+                                newHabitRequest = NewHabitRequest(group: group)
+                            }
+                            .foregroundStyle(.secondary)
                         }
-                        .onDelete { confirmDelete(goodHabits, at: $0) }
+                        habitRows(members)
+                    } header: {
+                        groupHeader(title: group.name, members: members, group: group)
                     }
                 }
 
-                if !badHabits.isEmpty {
-                    Section(labelStyle.sectionTitle(for: .bad)) {
-                        ForEach(badHabits) { habit in
-                            HabitRow(
-                                habit: habit,
-                                onCheckIn: { checkIn(habit) },
-                                onCustomAmount: {
-                                    customAmountText = ""
-                                    customAmountHabit = habit
-                                },
-                                onUndo: { undoCheckIn(habit) },
-                                onEdit: { editingHabit = habit }
-                            )
-                        }
-                        .onDelete { confirmDelete(badHabits, at: $0) }
+                if !standaloneHabits.isEmpty {
+                    Section {
+                        habitRows(standaloneHabits)
+                    } header: {
+                        groupHeader(title: "Standalone", members: standaloneHabits, group: nil)
                     }
                 }
 
-                if habits.isEmpty {
+                if habits.isEmpty && groups.isEmpty {
                     ContentUnavailableView(
                         "No Habits Yet",
                         systemImage: "checkmark.circle",
-                        description: Text("Tap + to add your first good or bad habit.")
+                        description: Text("Tap + to add your first habit, or a group to organise them.")
                     )
                 }
             }
@@ -75,11 +81,18 @@ struct HabitListView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        isPresentingAddHabit = true
+                    Menu {
+                        Button("New Habit", systemImage: "checkmark.circle") {
+                            newHabitRequest = NewHabitRequest(group: nil)
+                        }
+                        Button("New Group", systemImage: "folder.badge.plus") {
+                            groupNameText = ""
+                            groupNameRequest = GroupNameRequest(group: nil)
+                        }
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityLabel("Add")
                 }
             }
             .confirmationDialog(
@@ -95,6 +108,34 @@ struct HabitListView: View {
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("This also deletes all of its check-in history. This can't be undone.")
+            }
+            .confirmationDialog(
+                "Delete group \"\(groupPendingDeletion?.name ?? "")\"?",
+                isPresented: Binding(
+                    get: { groupPendingDeletion != nil },
+                    set: { if !$0 { groupPendingDeletion = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: groupPendingDeletion
+            ) { group in
+                Button("Delete Group", role: .destructive) { delete(group) }
+                Button("Cancel", role: .cancel) {}
+            } message: { group in
+                Text(group.habits.isEmpty
+                     ? "The group is empty."
+                     : "Its \(group.habits.count) habit(s) and their history are kept and move to Standalone.")
+            }
+            .alert(
+                groupNameRequest?.group == nil ? "New Group" : "Rename Group",
+                isPresented: Binding(
+                    get: { groupNameRequest != nil },
+                    set: { if !$0 { groupNameRequest = nil } }
+                ),
+                presenting: groupNameRequest
+            ) { request in
+                TextField("e.g. Health, Learning", text: $groupNameText)
+                Button(request.group == nil ? "Create" : "Save") { saveGroupName(request) }
+                Button("Cancel", role: .cancel) {}
             }
             .alert(
                 "Log \(customAmountHabit?.unitName ?? "amount")",
@@ -115,8 +156,8 @@ struct HabitListView: View {
             } message: { habit in
                 Text("How many \(habit.unitName) for \(habit.name)?")
             }
-            .sheet(isPresented: $isPresentingAddHabit) {
-                HabitEditorView()
+            .sheet(item: $newHabitRequest) { request in
+                HabitEditorView(group: request.group)
             }
             .sheet(item: $editingHabit) { habit in
                 HabitEditorView(habit: habit)
@@ -132,6 +173,57 @@ struct HabitListView: View {
                 }
             }
         }
+    }
+
+    private func habitRows(_ list: [Habit]) -> some View {
+        ForEach(list) { habit in
+            HabitRow(
+                habit: habit,
+                onCheckIn: { checkIn(habit) },
+                onCustomAmount: {
+                    customAmountText = ""
+                    customAmountHabit = habit
+                },
+                onUndo: { undoCheckIn(habit) },
+                onEdit: { editingHabit = habit }
+            )
+        }
+        .onDelete { confirmDelete(list, at: $0) }
+    }
+
+    /// Section header: group name, its actions (real groups only) and the diverging score bar.
+    private func groupHeader(title: String, members: [Habit], group: HabitGroup?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if let group {
+                    Menu {
+                        Button("Add Habit", systemImage: "plus") {
+                            newHabitRequest = NewHabitRequest(group: group)
+                        }
+                        Button("Rename", systemImage: "pencil") {
+                            groupNameText = group.name
+                            groupNameRequest = GroupNameRequest(group: group)
+                        }
+                        Button("Delete Group", systemImage: "trash", role: .destructive) {
+                            groupPendingDeletion = group
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                    }
+                    .accessibilityLabel("\(group.name) options")
+                }
+            }
+            if !members.isEmpty {
+                GroupProgressBar(score: GroupScore(habits: members), labelStyle: labelStyle)
+            }
+        }
+        .textCase(nil)
+        .padding(.bottom, 4)
     }
 
     private func checkIn(_ habit: Habit, amount: Int? = nil) {
@@ -170,6 +262,24 @@ struct HabitListView: View {
     private func delete(_ habit: Habit) {
         HabitNotificationScheduler.cancel(for: habit)
         modelContext.delete(habit)
+    }
+
+    private func saveGroupName(_ request: GroupNameRequest) {
+        let name = groupNameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        if let group = request.group {
+            group.name = name
+        } else {
+            modelContext.insert(HabitGroup(name: name))
+        }
+    }
+
+    /// The group goes; its habits (and their history) become standalone.
+    private func delete(_ group: HabitGroup) {
+        for habit in group.habits {
+            habit.group = nil
+        }
+        modelContext.delete(group)
     }
 }
 
@@ -259,5 +369,5 @@ private struct HabitRow: View {
 
 #Preview {
     HabitListView()
-        .modelContainer(for: [Habit.self, HabitCheckIn.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCheckIn.self, HabitGroup.self], inMemory: true)
 }

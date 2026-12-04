@@ -30,6 +30,7 @@ Status values: `Planned` · `In Progress` · `Done` · `Deferred`
 
 | 14 | [Check-in stepper, units, periods](14-checkin-units-periods.md) | Done | − n + stepper; per-habit unit + step amount; long-press + for a custom amount; Day/Week/Month/Year; Fixed (Mon–Sun) or Rolling window. |
 | 15 | Delete a habit from the editor | Done | "Delete Habit" in Edit Habit and swipe-to-delete both ask for confirmation first. |
+| 18 | [Habit groups](18-habit-groups.md) | Done | Create/rename/delete groups; habits are standalone by default and move via the editor's Group picker; each group shows a −100%…+100% Break/Build bar. |
 
 ### 7 — Notification hardening breakdown
 
