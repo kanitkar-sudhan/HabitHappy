@@ -45,6 +45,8 @@ struct HabitListView: View {
                     // The title and bar are the card's first row, so the group reads as one unit.
                     Section {
                         groupHeader(group, members: members)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 6, trailing: 16))
+                            .listRowBackground(Color(.systemGray5))
                         if members.isEmpty {
                             Button("Add a habit to this group") {
                                 newHabitRequest = NewHabitRequest(group: group)
@@ -222,7 +224,6 @@ struct HabitListView: View {
                 GroupProgressBar(score: GroupScore(habits: members), labelStyle: labelStyle)
             }
         }
-        .padding(.vertical, 4)
     }
 
     private func checkIn(_ habit: Habit, amount: Int? = nil) {

@@ -34,6 +34,10 @@ used a section header, which looked detached from the habits).
 ╰──────────────────────────────────────╯
 ```
 
+The header row has a light grey background (`systemGray5`, adapts to dark
+mode) and tight insets (12pt top, 6pt bottom, 16pt sides, aligned with the
+habit rows), so the bar's labels sit close to the first habit.
+
 Spacing: 36pt after each group card, so groups stand apart from each other and
 from the ungrouped habits; 6pt between ungrouped habit cards.
 
