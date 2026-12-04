@@ -120,7 +120,7 @@ final class Habit {
     @Relationship(deleteRule: .cascade, inverse: \HabitCheckIn.habit)
     var checkIns: [HabitCheckIn] = []
 
-    /// Nil means standalone.
+    /// Nil means the habit isn't in a group.
     var group: HabitGroup?
 
     var kind: HabitKind {

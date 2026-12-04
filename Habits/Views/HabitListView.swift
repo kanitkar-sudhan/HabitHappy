@@ -31,7 +31,7 @@ struct HabitListView: View {
     @State private var groupPendingDeletion: HabitGroup?
 
     private var labelStyle: HabitLabelStyle { HabitLabelStyle(rawValue: labelStyleRaw) ?? .buildBreak }
-    private var standaloneHabits: [Habit] { habits.filter { $0.group == nil } }
+    private var ungroupedHabits: [Habit] { habits.filter { $0.group == nil } }
 
     private func habits(in group: HabitGroup) -> [Habit] {
         habits.filter { $0.group?.id == group.id }
@@ -51,15 +51,14 @@ struct HabitListView: View {
                         }
                         habitRows(members)
                     } header: {
-                        groupHeader(title: group.name, members: members, group: group)
+                        groupHeader(group, members: members)
                     }
                 }
 
-                if !standaloneHabits.isEmpty {
+                // Habits without a group aren't a group: no title, no group-level tracking.
+                if !ungroupedHabits.isEmpty {
                     Section {
-                        habitRows(standaloneHabits)
-                    } header: {
-                        groupHeader(title: "Standalone", members: standaloneHabits, group: nil)
+                        habitRows(ungroupedHabits)
                     }
                 }
 
@@ -123,7 +122,7 @@ struct HabitListView: View {
             } message: { group in
                 Text(group.habits.isEmpty
                      ? "The group is empty."
-                     : "Its \(group.habits.count) habit(s) and their history are kept and move to Standalone.")
+                     : "Its \(group.habits.count) habit(s) and their history are kept and become ungrouped.")
             }
             .alert(
                 groupNameRequest?.group == nil ? "New Group" : "Rename Group",
@@ -191,32 +190,30 @@ struct HabitListView: View {
         .onDelete { confirmDelete(list, at: $0) }
     }
 
-    /// Section header: group name, its actions (real groups only) and the diverging score bar.
-    private func groupHeader(title: String, members: [Habit], group: HabitGroup?) -> some View {
+    /// Section header: group name, its actions and the diverging score bar.
+    private func groupHeader(_ group: HabitGroup, members: [Habit]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(title)
+                Text(group.name)
                     .font(.headline)
                     .foregroundStyle(.primary)
                 Spacer()
-                if let group {
-                    Menu {
-                        Button("Add Habit", systemImage: "plus") {
-                            newHabitRequest = NewHabitRequest(group: group)
-                        }
-                        Button("Rename", systemImage: "pencil") {
-                            groupNameText = group.name
-                            groupNameRequest = GroupNameRequest(group: group)
-                        }
-                        Button("Delete Group", systemImage: "trash", role: .destructive) {
-                            groupPendingDeletion = group
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.title3)
+                Menu {
+                    Button("Add Habit", systemImage: "plus") {
+                        newHabitRequest = NewHabitRequest(group: group)
                     }
-                    .accessibilityLabel("\(group.name) options")
+                    Button("Rename", systemImage: "pencil") {
+                        groupNameText = group.name
+                        groupNameRequest = GroupNameRequest(group: group)
+                    }
+                    Button("Delete Group", systemImage: "trash", role: .destructive) {
+                        groupPendingDeletion = group
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
                 }
+                .accessibilityLabel("\(group.name) options")
             }
             if !members.isEmpty {
                 GroupProgressBar(score: GroupScore(habits: members), labelStyle: labelStyle)
@@ -274,7 +271,7 @@ struct HabitListView: View {
         }
     }
 
-    /// The group goes; its habits (and their history) become standalone.
+    /// The group goes; its habits (and their history) become ungrouped.
     private func delete(_ group: HabitGroup) {
         for habit in group.habits {
             habit.group = nil

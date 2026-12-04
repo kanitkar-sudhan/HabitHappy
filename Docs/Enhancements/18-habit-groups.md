@@ -5,15 +5,18 @@
 ## Intent
 
 1. Users can create groups (e.g. Health, Learning).
-2. A habit is created inside a group, or is standalone (the default).
+2. A habit is created inside a group, or has no group (the default).
 3. A habit can be moved between groups.
 4. Each group shows its progress as percentages.
 
 ## List layout
 
 Groups replace the old Good / Bad sections. Each group is a section, in creation
-order, with **Standalone** last (shown only when it has habits). Good and bad
-habits sit together in a group and are told apart by their row tint.
+order. Good and bad habits sit together in a group and are told apart by their
+row tint.
+
+**Habits without a group are not a group.** They're listed last, in a section
+with no title and no group-level tracking — just their own rows.
 
 Section header:
 
@@ -23,7 +26,7 @@ Health                                   ⋯
 Break −40%                    Build +72%
 ```
 
-- **⋯ menu** (real groups only): Add Habit (pre-selects this group), Rename,
+- **⋯ menu**: Add Habit (pre-selects this group), Rename,
   Delete Group.
 - An empty group shows an "Add a habit to this group" row.
 - The toolbar **+** is now a menu: New Habit / New Group.
@@ -51,13 +54,13 @@ diverging bar was chosen as the most compact way to show both sides at once.
 
 ## Moving habits
 
-The habit editor has a **Group** picker (Standalone + all groups). Changing it
+The habit editor has a **Group** picker (None + all groups). Changing it
 and saving moves the habit; its check-in history comes with it.
 
 ## Deleting a group
 
 Asks for confirmation. Its habits and their history are kept and become
-standalone (`deleteRule: .nullify`, and the code also clears `habit.group`
+ungrouped (`deleteRule: .nullify`, and the code also clears `habit.group`
 explicitly before deleting).
 
 ## Data model
@@ -73,7 +76,7 @@ explicitly before deleting).
 
 @Model final class Habit {
     // …
-    var group: HabitGroup?           // nil = standalone
+    var group: HabitGroup?           // nil = not in a group
     var goalProgress: Double         // good habits, 0...1
     var budgetUsed: Double           // bad habits, may exceed 1
 }
@@ -82,7 +85,7 @@ struct GroupScore { build: Double?; breakUsed: Double?; isOverBudget: Bool }
 ```
 
 The new property is optional and the new model has defaults, so existing data
-migrates automatically: every existing habit starts out standalone.
+migrates automatically: every existing habit starts out with no group.
 
 ## Not done
 

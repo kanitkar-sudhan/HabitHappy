@@ -2,14 +2,14 @@ import Foundation
 import SwiftData
 
 /// A user-made collection of habits, e.g. "Health" or "Learning". Habits without a
-/// group are shown under "Standalone".
+/// group are listed on their own, with no title or group tracking.
 @Model
 final class HabitGroup {
     var id: UUID = UUID()
     var name: String = ""
     var createdAt: Date = Date()
 
-    /// Deleting a group keeps its habits; they become standalone.
+    /// Deleting a group keeps its habits; they become ungrouped.
     @Relationship(deleteRule: .nullify, inverse: \Habit.group)
     var habits: [Habit] = []
 

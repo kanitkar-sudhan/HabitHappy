@@ -69,7 +69,7 @@ struct HabitEditorView: View {
                 Section("Habit") {
                     TextField("e.g. Drink water, Smoking", text: $name)
                     Picker("Group", selection: $group) {
-                        Text("Standalone").tag(HabitGroup?.none)
+                        Text("None").tag(HabitGroup?.none)
                         ForEach(groups) { group in
                             Text(group.name).tag(HabitGroup?.some(group))
                         }
