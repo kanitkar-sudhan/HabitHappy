@@ -310,9 +310,15 @@ private struct HabitRow: View {
 
                         HStack(spacing: 10) {
                             if habit.currentStreak > 0 {
-                                Label("\(habit.currentStreak) day streak", systemImage: "flame.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(.orange)
+                                // Plain HStack, not Label: inside list rows Label puts the icon in a
+                                // fixed-width column, leaving a gap before the text.
+                                HStack(spacing: 3) {
+                                    Image(systemName: "flame.fill")
+                                    Text("\(habit.currentStreak) day streak")
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                                .accessibilityElement(children: .combine)
                             }
 
                             Text("\(progress.completed)/\(progress.target) \(habit.unitName) \(habit.periodLabel)")
