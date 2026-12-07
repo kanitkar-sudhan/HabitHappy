@@ -34,10 +34,10 @@ struct LabelStyleSettingsView: View {
                         .buttonStyle(.plain)
                     }
                 } footer: {
-                    Text("Choose how the two habit sections are labeled throughout the app.")
+                    Text("Choose how good and bad habits are labeled, e.g. on the habit type picker and group progress bars.")
                 }
             }
-            .navigationTitle("Section Names")
+            .navigationTitle("Habit Labels")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

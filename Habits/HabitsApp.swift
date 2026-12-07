@@ -7,9 +7,21 @@ struct HabitsApp: App {
         WindowGroup {
             HabitListView()
                 .task {
+                    #if DEBUG
+                    // Demo screenshots shouldn't be covered by the permission prompt.
+                    if DemoData.isEnabled { return }
+                    #endif
                     HabitNotificationScheduler.requestAuthorizationIfNeeded()
                 }
         }
-        .modelContainer(for: [Habit.self, HabitCheckIn.self])
+        .modelContainer(Self.container)
     }
+
+    @MainActor
+    private static let container: ModelContainer = {
+        #if DEBUG
+        if DemoData.isEnabled { return DemoData.makeContainer() }
+        #endif
+        return try! ModelContainer(for: Habit.self, HabitCheckIn.self, HabitGroup.self)
+    }()
 }

@@ -8,11 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		2719D97491232ABE9BB64F3B /* FeedbackToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A66C8CF29A4AAD16CFF15B /* FeedbackToastView.swift */; };
+		283ADB2C22EDAE1E21077179 /* GroupProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FEDBCA29719AFD5D3592F7 /* GroupProgressBar.swift */; };
+		3B24776388611B361D2A72CD /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706DC4C20FF33ECEDACC0B82 /* DemoData.swift */; };
 		3CEB817D56E38A1836EA77A0 /* HabitEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4FB5AF5B9C9BD7DF19C2C80 /* HabitEditorView.swift */; };
 		7135C507308AEF69A692C155 /* HabitsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A30013455D0A76FE93024DF /* HabitsApp.swift */; };
 		78CB8C8DC6E8C89F47B7CA56 /* HabitListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C04C7C8FEDE03DFC450DB7 /* HabitListView.swift */; };
 		99A03767A1D6C9FF1A3D249B /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF1870E01158FBF3F453D5C3 /* Habit.swift */; };
 		A027FBC2444406ED3890B862 /* HabitNotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E20AA961EE84ABE43CE335 /* HabitNotificationScheduler.swift */; };
+		B12CEA368ED6E62A92E8DA19 /* HabitGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB425EF9E908336616C6660 /* HabitGroup.swift */; };
 		B3289C78B80F96E137205414 /* HabitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9823AAF2613F3DB0FE7E1A11 /* HabitTheme.swift */; };
 		C7D62F46C68DB96E0A8A1CE8 /* HabitLabelStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3330B65572C934A61BF487EF /* HabitLabelStyle.swift */; };
 		D18DE60C73725B57C0F1C9B3 /* LabelStyleSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7234CAC3CF6F49E3AB493DF6 /* LabelStyleSettingsView.swift */; };
@@ -24,8 +27,10 @@
 		26353B06D4613FC7A2273724 /* FeedbackMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackMessages.swift; sourceTree = "<group>"; };
 		3330B65572C934A61BF487EF /* HabitLabelStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitLabelStyle.swift; sourceTree = "<group>"; };
 		36E5FCE9A1B8B9C878591887 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		37FEDBCA29719AFD5D3592F7 /* GroupProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupProgressBar.swift; sourceTree = "<group>"; };
 		4A30013455D0A76FE93024DF /* HabitsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitsApp.swift; sourceTree = "<group>"; };
 		53A66C8CF29A4AAD16CFF15B /* FeedbackToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackToastView.swift; sourceTree = "<group>"; };
+		706DC4C20FF33ECEDACC0B82 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
 		7234CAC3CF6F49E3AB493DF6 /* LabelStyleSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelStyleSettingsView.swift; sourceTree = "<group>"; };
 		7E36ACE58ADDED4F687E80AE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		96E20AA961EE84ABE43CE335 /* HabitNotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitNotificationScheduler.swift; sourceTree = "<group>"; };
@@ -34,14 +39,17 @@
 		CB71FC683723B421A43C92AD /* Habits.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Habits.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF1870E01158FBF3F453D5C3 /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		E0C04C7C8FEDE03DFC450DB7 /* HabitListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitListView.swift; sourceTree = "<group>"; };
+		FEB425EF9E908336616C6660 /* HabitGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitGroup.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		53B819B801989F003BBADA34 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				706DC4C20FF33ECEDACC0B82 /* DemoData.swift */,
 				26353B06D4613FC7A2273724 /* FeedbackMessages.swift */,
 				CF1870E01158FBF3F453D5C3 /* Habit.swift */,
+				FEB425EF9E908336616C6660 /* HabitGroup.swift */,
 				3330B65572C934A61BF487EF /* HabitLabelStyle.swift */,
 				96E20AA961EE84ABE43CE335 /* HabitNotificationScheduler.swift */,
 				9823AAF2613F3DB0FE7E1A11 /* HabitTheme.swift */,
@@ -61,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				53A66C8CF29A4AAD16CFF15B /* FeedbackToastView.swift */,
+				37FEDBCA29719AFD5D3592F7 /* GroupProgressBar.swift */,
 				A4FB5AF5B9C9BD7DF19C2C80 /* HabitEditorView.swift */,
 				E0C04C7C8FEDE03DFC450DB7 /* HabitListView.swift */,
 				7234CAC3CF6F49E3AB493DF6 /* LabelStyleSettingsView.swift */,
@@ -159,10 +168,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B24776388611B361D2A72CD /* DemoData.swift in Sources */,
 				F01D842212691C0E7983B34D /* FeedbackMessages.swift in Sources */,
 				2719D97491232ABE9BB64F3B /* FeedbackToastView.swift in Sources */,
+				283ADB2C22EDAE1E21077179 /* GroupProgressBar.swift in Sources */,
 				99A03767A1D6C9FF1A3D249B /* Habit.swift in Sources */,
 				3CEB817D56E38A1836EA77A0 /* HabitEditorView.swift in Sources */,
+				B12CEA368ED6E62A92E8DA19 /* HabitGroup.swift in Sources */,
 				C7D62F46C68DB96E0A8A1CE8 /* HabitLabelStyle.swift in Sources */,
 				78CB8C8DC6E8C89F47B7CA56 /* HabitListView.swift in Sources */,
 				A027FBC2444406ED3890B862 /* HabitNotificationScheduler.swift in Sources */,

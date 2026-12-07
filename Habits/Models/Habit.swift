@@ -120,6 +120,9 @@ final class Habit {
     @Relationship(deleteRule: .cascade, inverse: \HabitCheckIn.habit)
     var checkIns: [HabitCheckIn] = []
 
+    /// Nil means the habit isn't in a group.
+    var group: HabitGroup?
+
     var kind: HabitKind {
         get { HabitKind(rawValue: kindRaw) ?? .good }
         set { kindRaw = newValue.rawValue }
@@ -238,6 +241,18 @@ final class Habit {
             .filter { interval.contains($0.date) }
             .reduce(0) { $0 + $1.amount }
         return (completed, targetCount)
+    }
+
+    /// Good habits: progress toward the goal this period, capped at 1.
+    var goalProgress: Double {
+        let progress = periodProgress()
+        return min(Double(progress.completed) / Double(max(progress.target, 1)), 1)
+    }
+
+    /// Bad habits: share of the budget used this period. Can exceed 1 when over budget.
+    var budgetUsed: Double {
+        let progress = periodProgress()
+        return Double(progress.completed) / Double(max(progress.target, 1))
     }
 
     /// For bad habits, whether the current period's usage has reached or exceeded the budget.

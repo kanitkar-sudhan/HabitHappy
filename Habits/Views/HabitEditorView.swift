@@ -7,9 +7,12 @@ struct HabitEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(HabitLabelStyle.storageKey) private var labelStyleRaw = HabitLabelStyle.buildBreak.rawValue
 
+    @Query(sort: \HabitGroup.createdAt) private var groups: [HabitGroup]
+
     private let habit: Habit?
 
     @State private var name: String
+    @State private var group: HabitGroup?
     @State private var kind: HabitKind
     @State private var targetPeriod: HabitPeriod
     @State private var window: HabitWindow
@@ -20,9 +23,11 @@ struct HabitEditorView: View {
     @State private var reminderTime: Date
     @State private var isConfirmingDelete = false
 
-    init(habit: Habit? = nil) {
+    /// `group` pre-selects a group for a new habit; for an existing habit its own group wins.
+    init(habit: Habit? = nil, group: HabitGroup? = nil) {
         self.habit = habit
         _name = State(initialValue: habit?.name ?? "")
+        _group = State(initialValue: habit == nil ? group : habit?.group)
         _kind = State(initialValue: habit?.kind ?? .good)
         _targetPeriod = State(initialValue: habit?.targetPeriod ?? .daily)
         _window = State(initialValue: habit?.window ?? .fixed)
@@ -63,6 +68,12 @@ struct HabitEditorView: View {
             Form {
                 Section("Habit") {
                     TextField("e.g. Drink water, Smoking", text: $name)
+                    Picker("Group", selection: $group) {
+                        Text("None").tag(HabitGroup?.none)
+                        ForEach(groups) { group in
+                            Text(group.name).tag(HabitGroup?.some(group))
+                        }
+                    }
                 }
 
                 Section {
@@ -213,6 +224,7 @@ struct HabitEditorView: View {
             habit.window = window
             habit.unitName = trimmedUnit
             habit.stepAmount = step
+            habit.group = group
             habit.reminderEnabled = wantsReminder
             habit.reminderHour = hour
             habit.reminderMinute = minute
@@ -231,6 +243,7 @@ struct HabitEditorView: View {
                 reminderMinute: minute
             )
             modelContext.insert(habit)
+            habit.group = group
             saved = habit
         }
 
@@ -248,10 +261,10 @@ struct HabitEditorView: View {
 
 #Preview("New") {
     HabitEditorView()
-        .modelContainer(for: [Habit.self, HabitCheckIn.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCheckIn.self, HabitGroup.self], inMemory: true)
 }
 
 #Preview("Edit") {
     HabitEditorView(habit: Habit(name: "Read", kind: .good, targetCount: 20, unitName: "pages", stepAmount: 10))
-        .modelContainer(for: [Habit.self, HabitCheckIn.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCheckIn.self, HabitGroup.self], inMemory: true)
 }
